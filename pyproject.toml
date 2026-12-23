@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "open-live-captions"
+version = "0.1.0"
+description = "Self-hosted live captions for classrooms and events, powered by SGLang-Omni"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Xinli Jing" }]
+requires-python = ">=3.11"
+dependencies = ["aiohttp>=3.10"]
+
+[project.scripts]
+open-live-captions = "open_live_captions.__main__:main"
+open-live-captions-bench = "open_live_captions.bench:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.8"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

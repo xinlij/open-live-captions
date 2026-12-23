@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Live captions</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script type="module" src="/static/view.js"></script>
+  </head>
+  <body class="viewer">
+    <header class="bar">
+      <h1 class="visually-hidden">Live captions</h1>
+      <p id="status" class="status" role="status">Connecting…</p>
+      <div id="display-controls" class="controls"></div>
+    </header>
+    <main id="captions" class="captions" tabindex="0" aria-label="Captions"></main>
+    <button id="jump" class="jump" type="button" hidden>Jump to latest</button>
+    <div id="announcer" class="visually-hidden" role="log" aria-live="polite"></div>
+  </body>
+</html>

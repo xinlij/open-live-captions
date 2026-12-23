@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Open Live Captions: host</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script type="module" src="/static/host.js"></script>
+  </head>
+  <body class="host">
+    <header class="bar">
+      <h1>Open Live Captions</h1>
+      <p id="status" class="status" role="status">Connecting…</p>
+      <div id="display-controls" class="controls"></div>
+    </header>
+
+    <section class="panel" aria-label="Captioning controls">
+      <div class="row">
+        <label for="source">Audio</label>
+        <select id="source">
+          <option value="microphone">Microphone</option>
+          <option value="display">Browser tab or system audio</option>
+        </select>
+        <button id="toggle" class="primary" type="button">Start captions</button>
+        <label for="level">Input level</label>
+        <meter id="level" min="0" max="1" low="0.02" value="0"></meter>
+      </div>
+      <div class="row">
+        <label for="viewer-link">Viewer link</label>
+        <input id="viewer-link" type="text" readonly>
+        <button id="copy" type="button">Copy link</button>
+      </div>
+      <p id="link-hint" class="hint" hidden>
+        This link only works on this computer. Restart with
+        <code>--host 0.0.0.0</code> to let other devices view captions.
+      </p>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <main id="captions" class="captions" tabindex="0" aria-label="Captions"></main>
+    <button id="jump" class="jump" type="button" hidden>Jump to latest</button>
+    <div id="announcer" class="visually-hidden" role="log" aria-live="polite"></div>
+
+    <footer class="bar">
+      <p class="hint">
+        Automatic captions contain mistakes. The transcript is kept in memory
+        only, until the server stops.
+      </p>
+      <div class="controls">
+        <button id="save-text" type="button">Save text</button>
+        <button id="save-vtt" type="button">Save subtitles (.vtt)</button>
+      </div>
+    </footer>
+  </body>
+</html>
