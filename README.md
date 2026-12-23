@@ -2,6 +2,10 @@
 
 **Live captions for the whole room, running on your own hardware.**
 
+![Viewer page showing sample captions in large white text on black, with controls for text size, colors and full screen](docs/viewer.jpg)
+
+*The viewer page, with sample captions.*
+
 One computer listens. Everyone else opens a link on their phone or laptop and
 reads along. There is nothing to install for viewers and no cloud service
 involved: speech recognition runs on your own GPU through
