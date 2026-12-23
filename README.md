@@ -1,38 +1,41 @@
 # Open Live Captions
 
-Self-hosted live captions for classrooms, meetings and events. One computer
-listens. Everyone else opens a link on their phone or laptop and reads along.
+**Live captions for the whole room, running on your own hardware.**
 
-Speech recognition runs on your own GPU through
-[SGLang-Omni](https://github.com/sgl-project/sglang-omni), so no audio goes to
-a cloud service.
+One computer listens. Everyone else opens a link on their phone or laptop and
+reads along. There is nothing to install for viewers and no cloud service
+involved: speech recognition runs on your own GPU through
+[SGLang-Omni](https://github.com/sgl-project/sglang-omni).
 
 **Status:** v0.1, in active development. Next up: benchmarks with Qwen3-ASR on a
 24 GB consumer GPU. See the [roadmap](#roadmap).
 
-> Automatic captions make mistakes. They do not replace a professional
-> captioner (CART) or a sign language interpreter where someone needs one.
-
 ## Why
 
-Live captions help people who are deaf or hard of hearing follow a class or a
-talk, but a school or a small nonprofit may not be able to pay for a captioning
-service or send recordings of people to one. This project aims to provide
-captions that such a group can run itself, on a single consumer GPU.
+People who are deaf or hard of hearing need captions to follow a class, a
+meeting or a talk. Professional captioning is usually paid by the hour, and many
+automatic services send everyone's voice to the cloud. Neither works for every
+school or nonprofit.
 
-If you want captions on your own Mac, for yourself, look at
-[Voxt](https://github.com/sgl-project/sglang-omni/tree/main/Voxt) first. This
-project is about sharing captions with a room.
+Open speech models now fit on a single consumer GPU. Open Live Captions turns
+one into a captioning system that a school, library or community group can own
+and run itself.
 
 ## Features
 
-- Captions appear while people speak and are corrected as more is heard.
-- Any number of viewers, with nothing to install.
-- Adjustable text size, three high-contrast color themes, and full screen.
-- Finished captions are announced to screen readers and braille displays.
-- Lost recognition is shown in the captions, so readers know speech is missing.
-- Microphone, browser tab or system audio as the source.
-- Export as plain text or WebVTT subtitles.
+- **Real-time:** captions appear while people speak and are corrected as more is
+  heard.
+- **Shared:** one link serves the whole room, on any device with a modern browser.
+- **Private:** audio stays on your own machines, and the caption server never
+  writes it to disk.
+- **Readable:** adjustable text size, three high-contrast color themes and full
+  screen.
+- **Accessible:** finished captions are exposed to screen readers and braille
+  displays.
+- **Resilient:** reconnects by itself, and marks any gap so readers know speech
+  is missing.
+- **Flexible:** captions a microphone, a browser tab or system audio, and exports
+  plain text or WebVTT subtitles.
 
 ## Quick start
 
@@ -72,16 +75,15 @@ ssh -L 8000:localhost:8000 your-gpu-machine
 
 `open-live-captions --help` lists the other options.
 
-## Privacy
+## Privacy and security
 
 - Audio goes from the host page to the caption server to your SGLang-Omni
-  server. The caption server never writes it to disk.
-- The transcript stays in memory until the caption server stops.
-- Anyone with the viewer link can read the captions. Only the host link can send
-  audio. Both links change every time the server starts.
-- Traffic on the local network is not encrypted. Put the server behind an HTTPS
-  proxy if the network is not trusted, and pass its address with `--public-url`.
-- Tell people when they are being captioned. Some places require their consent.
+  server, and nowhere else.
+- The transcript stays in memory and is gone when the caption server stops.
+- The host and viewer links carry separate keys, renewed on every start. A viewer
+  link can only read captions.
+- Pages are served over plain HTTP. On networks you do not control, put the
+  server behind an HTTPS proxy and pass its address with `--public-url`.
 
 ## Measuring delay and accuracy
 
@@ -115,20 +117,37 @@ pip install -e . pytest pytest-asyncio ruff
 pytest
 ```
 
-To work on the pages without a GPU, run `python tests/fake_asr.py` in place of
-SGLang-Omni. Its captions are scripted, not recognized speech.
+No GPU is needed to work on the interface: `python tests/fake_asr.py` stands in
+for SGLang-Omni and plays scripted captions.
 
 ## Roadmap
 
-- [ ] Run end to end with Qwen3-ASR on a 24 GB consumer GPU
-- [ ] Publish delay, memory use and word error rate, with steps to reproduce them
-- [ ] Try it with Deaf and hard of hearing people, and act on what they say
+- [x] Streaming captions through SGLang-Omni's realtime API
+- [x] Shared viewer page with accessible display options
+- [x] Benchmark tool for delay and word error rate
+- [ ] Published benchmarks with Qwen3-ASR on a 24 GB consumer GPU
+- [ ] User testing with Deaf and hard of hearing people
 - [ ] Custom vocabulary for names and technical terms
-- [ ] HTTPS without a separate proxy
+- [ ] Built-in HTTPS
 - [ ] Speaker labels
 
-Reports from people who rely on captions are especially welcome. Please open an
-issue.
+## Contributing
+
+Issues and pull requests are welcome. If you rely on captions, or run events for
+people who do, your feedback is especially valuable.
+
+## Responsible use
+
+Tell people when they are being captioned; some places require their consent.
+Automatic captions complement professional captioners (CART) and sign language
+interpreters, and do not replace them where someone needs one.
+
+## Related projects
+
+- [SGLang-Omni](https://github.com/sgl-project/sglang-omni): the speech serving
+  framework this project runs on.
+- [Voxt](https://github.com/sgl-project/sglang-omni/tree/main/Voxt): voice input
+  and personal captions on a Mac.
 
 ## License
 
