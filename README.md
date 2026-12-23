@@ -7,9 +7,8 @@ Speech recognition runs on your own GPU through
 [SGLang-Omni](https://github.com/sgl-project/sglang-omni), so no audio goes to
 a cloud service.
 
-**Status: early development.** It has not been run with a real speech model on a
-GPU yet. Accuracy and delay have not been measured, and Deaf and hard of hearing
-people have not evaluated it.
+**Status:** v0.1, in active development. Next up: benchmarks with Qwen3-ASR on a
+24 GB consumer GPU. See the [roadmap](#roadmap).
 
 > Automatic captions make mistakes. They do not replace a professional
 > captioner (CART) or a sign language interpreter where someone needs one.
