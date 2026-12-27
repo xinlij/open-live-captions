@@ -5,7 +5,7 @@ import pytest
 from aiohttp.test_utils import TestClient, TestServer
 from fake_asr import SCRIPT, FakeAsr
 
-from open_live_captions import server
+from open_live_captions import qr, server
 from open_live_captions.asr import AsrSettings
 from open_live_captions.server import AudioFeed, ServerSettings, create_app
 
@@ -152,6 +152,9 @@ async def test_only_one_host_at_a_time(start):
         ("/api/host-config?key=view", 403),
         ("/api/host-config?key=%C3%A9", 403),
         ("/api/host-config?key=host", 200),
+        ("/api/qr/view.svg?key=view", 403),
+        ("/api/qr/view.svg?key=host", 404),
+        ("/api/qr/other.svg?key=host", 404),
         ("/", 200),
         ("/view", 200),
         ("/static/captions.js", 200),
@@ -163,6 +166,20 @@ async def test_access(start, path, status):
     assert response.status == status
     if status == 200:
         assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+
+
+async def test_links_and_qr_codes_use_the_public_address():
+    settings = ServerSettings(
+        host_key="host", view_key="view", public_url="https://captions.example"
+    )
+    async with TestClient(TestServer(create_app(settings))) as client:
+        config = await (await client.get("/api/host-config?key=host")).json()
+        assert config["view_link"] == "https://captions.example/view?key=view"
+        assert config["host_link"] == "https://captions.example/?key=host"
+        for page in ("view", "host"):
+            response = await client.get(f"/api/qr/{page}.svg?key=host")
+            assert response.content_type == "image/svg+xml"
+            assert await response.text() == qr.svg(config[f"{page}_link"])
 
 
 async def test_odd_length_audio_is_rejected(start):

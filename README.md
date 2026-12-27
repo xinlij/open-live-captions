@@ -29,7 +29,8 @@ and run itself.
 
 - **Real-time:** captions appear while people speak and are corrected as more is
   heard.
-- **Shared:** one link serves the whole room, on any device with a modern browser.
+- **Shared:** one link or QR code serves the whole room, on any device with a
+  modern browser.
 - **Private:** audio stays on your own machines, and the caption server never
   writes it to disk.
 - **Readable:** adjustable text size, three high-contrast color themes and full
@@ -66,8 +67,8 @@ open-live-captions --language English --host 0.0.0.0
 ```
 
 It prints two links. Open the **host page** on the same computer, choose the
-audio source and press **Start captions**. Give the **viewer link** to everyone
-else on the network.
+audio source and press **Start captions**. To let everyone else on the network
+read along, press **Show QR code** or send them the **viewer link**.
 
 Browsers only allow microphone access on `localhost` or `https`. If the GPU is
 in another machine, run the caption server on the computer with the microphone
@@ -79,6 +80,28 @@ ssh -L 8000:localhost:8000 your-gpu-machine
 
 `open-live-captions --help` lists the other options.
 
+### Use HTTPS, or a phone as the microphone
+
+If you have a certificate for the computer's name, use it. Browsers trust it
+without a warning, so this is the best choice for an audience:
+
+```bash
+open-live-captions --host 0.0.0.0 --tls-cert cert.pem --tls-key key.pem --public-url https://captions.example.org:8080
+```
+
+To try it without one, `--https` creates a temporary self-signed certificate:
+
+```bash
+open-live-captions --host 0.0.0.0 --https
+```
+
+Browsers warn about a self-signed certificate. Compare its fingerprint with the
+one printed in the terminal before you continue.
+
+With HTTPS on, the host page offers **Use a phone as the microphone**. Scan that
+code with the phone that should listen, and keep it private: it gives control of
+the captions. HTTPS also lets phones keep their screens on while captions run.
+
 ## Privacy and security
 
 - Audio goes from the host page to the caption server to your SGLang-Omni
@@ -86,8 +109,9 @@ ssh -L 8000:localhost:8000 your-gpu-machine
 - The transcript stays in memory and is gone when the caption server stops.
 - The host and viewer links carry separate keys, renewed on every start. A viewer
   link can only read captions.
-- Pages are served over plain HTTP. On networks you do not control, put the
-  server behind an HTTPS proxy and pass its address with `--public-url`.
+- Pages are served over plain HTTP unless you turn on
+  [HTTPS](#use-https-or-a-phone-as-the-microphone). Do that on networks you do not
+  control.
 
 ## Measuring delay and accuracy
 
@@ -129,10 +153,11 @@ for SGLang-Omni and plays scripted captions.
 - [x] Streaming captions through SGLang-Omni's realtime API
 - [x] Shared viewer page with accessible display options
 - [x] Benchmark tool for delay and word error rate
+- [x] QR code for viewers
+- [x] Built-in HTTPS, and a phone as the microphone
 - [ ] Published benchmarks with Qwen3-ASR on a 24 GB consumer GPU
 - [ ] User testing with Deaf and hard of hearing people
 - [ ] Custom vocabulary for names and technical terms
-- [ ] Built-in HTTPS
 - [ ] Speaker labels
 
 ## Contributing

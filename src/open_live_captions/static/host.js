@@ -1,3 +1,4 @@
+import { keepAwake } from "./awake.js";
 import { startCapture } from "./capture.js";
 import { addDisplayControls, CaptionView, key, socketUrl } from "./captions.js";
 import { toText, toVtt } from "./export.js";
@@ -10,6 +11,7 @@ const viewerLink = $("#viewer-link");
 
 let capture = null;
 let socket = null;
+let allowSleep = () => {};
 
 const view = new CaptionView({
   onStatus(state, detail) {
@@ -18,6 +20,9 @@ const view = new CaptionView({
   },
 });
 addDisplayControls(view);
+if (!navigator.mediaDevices?.getDisplayMedia) {
+  source.querySelector("[value=display]").remove(); // phones
+}
 view.connect();
 loadConfig();
 
@@ -34,9 +39,38 @@ async function loadConfig() {
     return;
   }
   const config = await response.json();
-  const base = config.public_url ?? location.origin;
-  viewerLink.value = `${base}/view?key=${config.view_key}`;
-  $("#link-hint").hidden = config.public_url !== null;
+  viewerLink.value =
+    config.view_link ?? `${location.origin}/view?key=${config.view_key}`;
+  $("#link-hint").hidden = config.view_link !== null;
+  if (config.view_link) {
+    offerQr($("#show-view-qr"), {
+      page: "view",
+      title: "Read live captions",
+      note: "Scan this code with your phone's camera.",
+      link: config.view_link,
+    });
+  }
+  // A browser only gives a page the microphone over https.
+  if (config.host_link?.startsWith("https:")) {
+    offerQr($("#show-host-qr"), {
+      page: "host",
+      title: "Use a phone as the microphone",
+      note: "Keep this code private. Anyone who scans it can control the captions.",
+      link: config.host_link,
+    });
+  }
+}
+
+function offerQr(opener, { page, title, note, link }) {
+  opener.hidden = false;
+  opener.addEventListener("click", () => {
+    $("#qr-title").textContent = title;
+    $("#qr-note").textContent = note;
+    $("#qr-link").textContent = link;
+    $("#qr-image").src = `/api/qr/${page}.svg?key=${encodeURIComponent(key)}`;
+    $("#qr-image").alt = `QR code: ${title}`;
+    $("#qr").showModal();
+  });
 }
 
 async function start() {
@@ -63,6 +97,7 @@ async function start() {
   } finally {
     toggle.disabled = false;
   }
+  allowSleep = keepAwake();
   toggle.textContent = "Stop captions";
   source.disabled = true;
 }
@@ -72,6 +107,7 @@ async function stop() {
   capture = null;
   socket = null;
   level.value = 0;
+  allowSleep();
   await oldCapture?.stop();
   if (oldSocket?.readyState === WebSocket.OPEN) {
     // The server closes the socket once the last words are captioned.

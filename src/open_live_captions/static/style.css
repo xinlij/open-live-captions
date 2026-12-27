@@ -145,6 +145,37 @@ meter {
   color: var(--error);
 }
 
+dialog {
+  width: min(92vw, 720px);
+  max-height: 96dvh;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  text-align: center;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 70%);
+}
+
+dialog h2 {
+  margin: 0;
+  font-size: 28px;
+}
+
+dialog img {
+  display: block;
+  width: min(100%, 62dvh);
+  margin: 16px auto;
+}
+
+dialog .link {
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+
 .captions {
   flex: 1;
   min-height: 0;

@@ -29,6 +29,8 @@
         <label for="viewer-link">Viewer link</label>
         <input id="viewer-link" type="text" readonly>
         <button id="copy" type="button">Copy link</button>
+        <button id="show-view-qr" type="button" hidden>Show QR code</button>
+        <button id="show-host-qr" type="button" hidden>Use a phone as the microphone</button>
       </div>
       <p id="link-hint" class="hint" hidden>
         This link only works on this computer. Restart with
@@ -40,6 +42,14 @@
     <main id="captions" class="captions" tabindex="0" aria-label="Captions"></main>
     <button id="jump" class="jump" type="button" hidden>Jump to latest</button>
     <div id="announcer" class="visually-hidden" role="log" aria-live="polite"></div>
+
+    <dialog id="qr" aria-labelledby="qr-title">
+      <h2 id="qr-title"></h2>
+      <p id="qr-note"></p>
+      <img id="qr-image" alt="">
+      <p id="qr-link" class="link"></p>
+      <form method="dialog"><button class="primary">Close</button></form>
+    </dialog>
 
     <footer class="bar">
       <p class="hint">

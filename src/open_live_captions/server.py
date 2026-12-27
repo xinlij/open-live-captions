@@ -15,6 +15,7 @@ from pathlib import Path
 import aiohttp
 from aiohttp import web
 
+from . import qr
 from .asr import BYTES_PER_SECOND, AsrError, AsrSession, AsrSettings
 from .captions import CaptionLog
 
@@ -49,6 +50,15 @@ class ServerSettings:
     # Base URL that viewers on other devices can reach, if there is one.
     public_url: str | None = None
     retry_delay_s: float = 0.5
+
+    def link(self, page: str) -> str | None:
+        """The link other devices use to open the "view" or "host" page."""
+        if self.public_url is None:
+            return None
+        path = (
+            f"/view?key={self.view_key}" if page == "view" else f"/?key={self.host_key}"
+        )
+        return self.public_url + path
 
 
 class AudioFeed:
@@ -211,10 +221,24 @@ async def host_config(request: web.Request) -> web.Response:
     return web.json_response(
         {
             "view_key": settings.view_key,
-            "public_url": settings.public_url,
-            "language": settings.asr.language,
+            "view_link": settings.link("view"),
+            "host_link": settings.link("host"),
         }
     )
+
+
+async def link_qr(request: web.Request) -> web.Response:
+    settings = request.app[ROOM].settings
+    if not _has_key(request, settings.host_key):
+        raise web.HTTPForbidden
+    link = settings.link(request.match_info["page"])
+    if link is None:
+        raise web.HTTPNotFound
+    try:
+        image = qr.svg(link)
+    except ValueError as exc:
+        raise web.HTTPNotFound(text=str(exc)) from exc
+    return web.Response(text=image, content_type="image/svg+xml")
 
 
 async def view_socket(request: web.Request) -> web.WebSocketResponse:
@@ -330,6 +354,7 @@ def create_app(settings: ServerSettings) -> web.Application:
     app.router.add_get("/", _page("host.html"))
     app.router.add_get("/view", _page("view.html"))
     app.router.add_get("/api/host-config", host_config)
+    app.router.add_get("/api/qr/{page:view|host}.svg", link_qr)
     app.router.add_get("/ws/host", host_socket)
     app.router.add_get("/ws/view", view_socket)
     app.router.add_static("/static", STATIC_DIR)
